@@ -19,22 +19,6 @@ else cache miss
   API -> Cache: Сохранить список (короткий TTL)
   API --> UI: 200 OK, список заказов
 end
-
-newpage Изменение статуса заказа (инвалидация кэша)
-
-actor Operator as Op
-participant "MES UI" as UI
-participant "MES API" as API
-database "Redis cache" as Cache
-database "MES DB" as DB
-
-Op -> UI: Изменить статус заказа
-UI -> API: Запрос на изменение статуса
-API -> DB: Обновление статуса заказа
-DB --> API: OK
-API -> Cache: Удалить кэш детали заказа
-API -> Cache: Инвалидировать кэш списков по старому/новому статусам
-API --> UI: 200 OK
 @enduml
 
 
