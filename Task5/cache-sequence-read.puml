@@ -1,0 +1,24 @@
+@startuml
+title Чтение списка заказов (Cache-Aside)
+
+actor Operator as Op
+participant "MES UI" as UI
+participant "MES API" as API
+database "Redis cache" as Cache
+database "MES DB" as DB
+
+Op -> UI: Открыть дашборд (фильтр по статусу, пагинация)
+UI -> API: Запрос списка (по статусу и странице)
+API -> Cache: Получить список из кэша
+alt cache hit
+  Cache --> API: список заказов
+  API --> UI: 200 OK, список заказов
+else cache miss
+  API -> DB: Запрос списка заказов
+  DB --> API: строки заказов
+  API -> Cache: Сохранить список (короткий TTL)
+  API --> UI: 200 OK, список заказов
+end
+@enduml
+
+
